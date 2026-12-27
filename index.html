@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finanzas">
+<meta name="theme-color" content="#6d28d9">
+<title>Mis finanzas</title>
+<meta name="claude:search" content="App de finanzas personales para celular, colorida, con presupuesto mensual y gráfica de dona. Se registran ingresos y gastos por categoría en pesos colombianos y se ve el saldo y el resumen de cada mes. Control de gastos o presupuesto personal.">
+<style>
+:root{box-sizing:border-box;color-scheme:light;--bg:#eef3f1;--card:#fff;--tx:#12302b;--mut:#587069;--line:#cfdcd7;--brand:#0f5c4d;--on:#fff;--in:#14794f;--out:#b23a48;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1917;--card:#172624;--tx:#e6f0ed;--mut:#9bb3ac;--line:#2b403c;--brand:#6fd3b8;--on:#07211b;--in:#66d19e;--out:#ff8f9a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1917;--card:#172624;--tx:#e6f0ed;--mut:#9bb3ac;--line:#2b403c;--brand:#6fd3b8;--on:#07211b;--in:#66d19e;--out:#ff8f9a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:16px}
+input,select,button{font:inherit;color:inherit;width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+button{cursor:pointer}
+h2{font-size:1rem;margin:24px 0 8px}
+#saldo{font-size:2.6rem;font-weight:800;margin:0;overflow-wrap:anywhere}
+.mut{color:var(--mut);margin:0}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.in{color:var(--in)}.out{color:var(--out)}
+.tipo button[aria-pressed=true],#add{background:var(--brand);color:var(--on);border-color:var(--brand);font-weight:700}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+li div{flex:1;min-width:0;overflow-wrap:anywhere}
+li button{width:auto;padding:6px 10px}
+.barra{height:8px;border-radius:4px;background:var(--out);margin:4px 0 12px}
+body{background:radial-gradient(circle at 0 0,#7c3aed40,transparent 45%),radial-gradient(circle at 100% 30%,#06b6d440,transparent 45%),var(--bg)}
+.hero{background:linear-gradient(135deg,#6d28d9,#be185d 60%,#c2410c);color:#fff;border-radius:24px;padding:20px;margin-top:12px;box-shadow:0 12px 28px #6d28d955}
+.hero .mut,.hero .in,.hero .out,.hero #saldo{color:#fff}
+.hero .fila span{background:#0003;border-radius:12px;padding:8px 10px;font-size:.85rem;font-weight:700}
+.panel{background:var(--card);border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 4px 16px #0000001a}
+.panel h2{margin:0 0 10px}
+.tipo button[aria-pressed=true],#add{background:linear-gradient(90deg,#6d28d9,#be185d);color:#fff;border:0}
+input,select{font-size:16px;min-width:0;background:var(--bg)}
+#dona{width:170px;height:170px;border-radius:50%;margin:0 auto 14px;background:var(--line);-webkit-mask:radial-gradient(circle,transparent 52px,#000 53px);mask:radial-gradient(circle,transparent 52px,#000 53px)}
+.punto{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px}
+body.tinte{background:color-mix(in srgb,var(--tint) 28%,var(--bg))}
+#colores{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+#colores button{width:40px;height:40px;padding:0;border-radius:50%;border:2px solid var(--line)}
+#colores button[aria-pressed=true]{outline:3px solid var(--tx);outline-offset:2px}
+main{padding-bottom:100px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:5}
+nav button{max-width:92px;padding:6px 0;font-size:.72rem;border:0;background:none}
+nav button span{display:block;font-size:1.35rem}
+nav button[aria-current=page]{background:linear-gradient(90deg,#6d28d9,#be185d);color:#fff;font-weight:700}
+[hidden]{display:none!important}
+progress{width:100%;height:14px;accent-color:#be185d;margin:8px 0}
+html.ios{--bg:#f5f5f7;--card:#fff;--tx:#1d1d1f;--mut:#6e6e73;--line:#e5e5ea}
+@media(prefers-color-scheme:dark){html.ios:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--tx:#f5f5f7;--mut:#98989d;--line:#38383a}}
+html.ios[data-theme=dark]{--bg:#000;--card:#1c1c1e;--tx:#f5f5f7;--mut:#98989d;--line:#38383a}
+.ios body{background:var(--bg);font-family:-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.ios body.tinte{background:color-mix(in srgb,var(--tint) 16%,var(--bg))}
+.ios h1{font-size:1.75rem;letter-spacing:-.02em}
+.ios h2{font-size:1.05rem;font-weight:600}
+.ios .panel,.ios .hero{background:var(--card);color:var(--tx);box-shadow:none;border-radius:18px;padding:20px}
+.ios .hero .mut{color:var(--mut)}
+.ios .hero #saldo{color:var(--tx);font-weight:300;font-size:3rem;letter-spacing:-.03em}
+.ios .hero #saldo.out{color:var(--out)}
+.ios .hero .in{color:var(--in)}
+.ios .hero .out{color:var(--out)}
+.ios .hero .fila span{background:var(--bg)}
+.ios input,.ios select,.ios main button{border-color:transparent;border-radius:12px;background:var(--bg)}
+.ios #add,.ios .tipo button[aria-pressed=true]{background:var(--tx);color:var(--card);font-weight:600}
+.ios #colores button{border-radius:50%;border-color:var(--line)}
+.ios nav{background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.ios nav button span{filter:grayscale(1);opacity:.6}
+.ios nav button[aria-current=page]{background:none;color:var(--tx)}
+.ios nav button[aria-current=page] span{filter:none;opacity:1}
+.ios progress{accent-color:var(--tx)}
+main section.hero.hero{background:linear-gradient(160deg,color-mix(in srgb,var(--tint,#4f46e5) 55%,#1e1b4b),#6d28d9 55%,#0e7490);color:#fff;border-radius:28px;padding:30px 16px 20px;text-align:center;box-shadow:0 14px 30px #312e8155}
+main section.hero.hero #saldo,main section.hero.hero #saldo.out{color:#fff;font-size:3.2rem;font-weight:700;letter-spacing:-.03em}
+main section.hero.hero #saldo.out{color:#fecaca}
+section.hero.hero .mut,section.hero.hero .in,section.hero.hero .out{color:#fff}
+section.hero.hero .fila span{background:#ffffff26;border-radius:999px;padding:8px}
+section.hero.hero .atajos{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:18px;font-size:.75rem}
+section.hero.hero .atajos button{width:54px;height:54px;padding:0;border:0;border-radius:50%;background:#ffffff33;color:#fff;font-size:1.4rem;display:block;margin:0 auto 6px}
+main .panel{border-radius:24px}
+html:root:root{color-scheme:light;--bg:#f3f4f8;--card:#fff;--tx:#161528;--mut:#5f6075;--line:#e3e4ee;--in:#14794f;--out:#b23a48}
+html body:not(.tinte){background:#fff}
+main section.panel.panel{border:1px solid var(--line);box-shadow:0 6px 20px #1e1b4b1a}
+html body{font-family:-apple-system,"Segoe UI",Roboto,system-ui,sans-serif}
+main h1{font-size:1.4rem;letter-spacing:-.02em}
+main h2{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+main section.hero.hero{border-radius:20px;box-shadow:0 10px 24px #0f172a33}
+section.hero.hero .atajos button{display:grid;place-items:center;background:#ffffff1f}
+main section.panel.panel{border-radius:14px;box-shadow:0 1px 3px #0f172a14}
+main input,main select,main button,main textarea{border-radius:10px}
+html body #add,html body .tipo button[aria-pressed=true]{background:#1e2a5a;color:#fff}
+html body nav button[aria-current=page]{background:none;color:#1e2a5a}
+nav svg{display:block;margin:0 auto 2px}
+html body progress{height:8px;accent-color:#1e2a5a}
+</style>
+</head>
+<body>
+<main>
+<h1 style="margin:0 0 8px">💸 Mis finanzas</h1>
+<p class="mut">🎨 Color de fondo</p><div id="colores"></div>
+<label class="mut">Mes <input type="month" id="mes"></label>
+<section class="hero"><p class="mut">Saldo del mes</p>
+<p id="saldo"></p>
+<div class="fila"><span class="in" id="ti"></span><span class="out" id="tg"></span></div><p id="aviso" style="margin:10px 0 0;font-weight:700"></p></section>
+<section class="panel"><h2>🐷 Mis ahorros</h2><p class="mut">Tienes ahorrado</p><p id="ahorro" style="font-size:2rem;font-weight:800;margin:0;color:var(--in);overflow-wrap:anywhere"></p><input id="valA" inputmode="numeric" placeholder="Valor en pesos" aria-label="Valor a ahorrar o retirar"><div class="fila"><button type="button" id="meter">Ahorrar</button><button type="button" id="sacar">Retirar</button></div><p class="mut" id="msgA" role="status"></p><h2>🎯 Metas</h2><input id="mn" placeholder="Nombre (ej. viaje)" aria-label="Nombre de la meta"><div class="fila"><input id="mo" inputmode="numeric" placeholder="Cuánto necesitas" aria-label="Valor de la meta"><button type="button" id="mg">Crear meta</button></div><div id="metas"></div></section>
+<section class="panel"><h2>💾 Copia de seguridad</h2><button type="button" id="cc">Crear y copiar copia</button><textarea id="copia" rows="3" style="width:100%;font:inherit;font-size:16px;margin:8px 0;background:var(--bg);color:var(--tx)" placeholder="Pega aquí tu copia para restaurarla" aria-label="Copia de seguridad"></textarea><input type="file" id="arch" accept=".json,.txt" aria-label="Cargar archivo de copia"><div class="fila"><button type="button" id="rest">Restaurar</button><button type="button" id="baja">Descargar archivo</button></div><p class="mut" id="msgC" role="status"></p></section>
+<section class="panel"><h2>💳 Mis deudas</h2><input id="dn" placeholder="Nombre (ej. moto)" aria-label="Nombre de la deuda"><div class="fila"><input id="dp" inputmode="numeric" placeholder="Valor del préstamo" aria-label="Valor del préstamo"><input id="dc" inputmode="numeric" placeholder="N.º de cuotas" aria-label="Número de cuotas"></div><p class="mut">Llena una de estas dos:</p><div class="fila"><input id="di" inputmode="decimal" placeholder="Interés % mensual" aria-label="Interés porcentual mensual"><input id="dm" inputmode="numeric" placeholder="Cuota mensual" aria-label="Cuota mensual"></div><input id="dd" inputmode="numeric" placeholder="Día de pago del mes (1 a 28)" aria-label="Día de pago" style="margin-bottom:8px"><button type="button" id="dg">Guardar deuda</button><p class="mut" id="msgD" role="status"></p><div id="deudas"></div></section>
+<section class="panel"><h2>🎯 Presupuesto mensual</h2><input id="pres" inputmode="numeric" placeholder="¿Cuánto quieres gastar al mes?" aria-label="Presupuesto mensual"><progress id="prog" max="1" value="0"></progress><p class="mut" id="queda"></p></section>
+<section class="panel">
+
+<h2>Nuevo movimiento</h2>
+<div class="fila tipo"><button type="button" id="bg" aria-pressed="true">Gasto</button><button type="button" id="bi" aria-pressed="false">Ingreso</button></div>
+<input id="monto" inputmode="numeric" placeholder="Valor en pesos" aria-label="Valor en pesos">
+<div class="fila"><select id="cat" aria-label="Categoría"></select><input type="date" id="fecha" aria-label="Fecha"></div>
+<input id="nota" placeholder="Nota (opcional)" aria-label="Nota">
+<div class="fila" style="grid-template-columns:1fr"><button type="button" id="add">Guardar movimiento</button></div>
+<p class="mut" id="msg" role="status"></p>
+
+</section>
+<section class="panel"><h2>📊 En qué se va la plata</h2><div id="dona" aria-hidden="true"></div>
+<div id="res"></div></section>
+<section class="panel"><h2>🔁 Gastos fijos</h2><input id="fn" placeholder="Nombre (ej. arriendo)" aria-label="Nombre del gasto fijo"><div class="fila"><input id="fv" inputmode="numeric" placeholder="Valor" aria-label="Valor del gasto fijo"><select id="fc" aria-label="Categoría del gasto fijo"></select></div><button type="button" id="fg">Agregar gasto fijo</button><div id="fijos"></div></section>
+<section class="panel"><h2>📈 Comparación mensual</h2><div id="comp"></div></section>
+<section class="panel"><h2>🧾 Movimientos</h2>
+<ul id="lista"></ul></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const CATS={g:["Comida","Transporte","Arriendo","Servicios","Estudio","Deporte","Salud","Ocio","Otros"],i:["Sueldo","Familia","Trabajo extra","Beca","Otros"]};
+const ICO={Comida:"🍔",Transporte:"🚌",Arriendo:"🏠",Servicios:"💡",Estudio:"📚",Deporte:"⚽",Salud:"💊",Ocio:"🎮",Sueldo:"💼",Familia:"👪","Trabajo extra":"🛠️",Beca:"🎓"};
+const fmt=n=>new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(n);
+const hoy=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+let datos=[],tipo="g",borrar=null;
+try{datos=JSON.parse(localStorage.getItem("finanzas"))||[]}catch(e){}
+function guardar(){try{localStorage.setItem("finanzas",JSON.stringify(datos));return true}catch(e){return false}}
+function setTipo(t){tipo=t;$("bg").setAttribute("aria-pressed",t=="g");$("bi").setAttribute("aria-pressed",t=="i");$("cat").replaceChildren(...CATS[t].map(c=>new Option(c)))}
+function el(tag,txt,cls){const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e}
+function pintar(){
+ const m=datos.filter(d=>d.f.startsWith($("mes").value)).sort((a,b)=>b.f.localeCompare(a.f)||b.id-a.id);
+ const suma=t=>m.filter(d=>d.t==t).reduce((s,d)=>s+d.v,0),i=suma("i"),g=suma("g");
+ $("saldo").textContent=fmt(i-g);$("saldo").className=i<g?"out":"";
+ $("ti").textContent="Ingresos: "+fmt(i);$("tg").textContent="Gastos: "+fmt(g);
+ const por={};m.filter(d=>d.t=="g").forEach(d=>por[d.c]=(por[d.c]||0)+d.v);
+ const COL=["#8b5cf6","#ec4899","#f97316","#eab308","#22c55e","#06b6d4","#3b82f6","#ef4444","#94a3b8"];
+ let ini=0;const partes=[];
+ $("res").replaceChildren(...Object.entries(por).sort((a,b)=>b[1]-a[1]).map(([c,v],k)=>{const col=COL[k%9];partes.push(col+" "+ini+"% "+(ini+=v/g*100)+"%");const f=el("div",c+": "+fmt(v)+" ("+Math.round(v/g*100)+" %)"),p=el("span","","punto");p.style.background=col;f.prepend(p);return f}));
+ $("dona").style.background=g?"conic-gradient("+partes.join()+")":"var(--line)";
+ const tope=Number($("pres").value.replace(/\D/g,""));
+ $("prog").value=tope?Math.min(g/tope,1):0;
+ $("queda").textContent=!tope?"Define un tope para ver cuánto te queda.":g>tope?"⚠️ Te pasaste por "+fmt(g-tope):"Te quedan "+fmt(tope-g);
+ if(!g)$("res").append(el("p","Registra un gasto para ver el resumen.","mut"));
+ $("lista").replaceChildren(...m.map(d=>{
+  const li=el("li",""),info=el("div",d.c+(d.n?": "+d.n:""));info.append(el("div",d.f,"mut"));
+  const x=el("button",borrar==d.id?"¿Borrar?":"✕");x.setAttribute("aria-label","Borrar movimiento");
+  x.onclick=()=>{if(borrar==d.id){datos=datos.filter(o=>o.id!=d.id);borrar=null;guardar()}else borrar=d.id;pintar()};
+  li.append(info,el("strong",(d.t=="g"?"−":"+")+fmt(d.v),d.t=="g"?"out":"in"),x);return li}));
+ if(!m.length)$("lista").append(el("li","Aún no hay movimientos este mes.","mut"));
+ pintarF();pintarC();
+}
+$("bg").onclick=()=>setTipo("g");$("bi").onclick=()=>setTipo("i");
+$("monto").oninput=e=>{const n=e.target.value.replace(/\D/g,"").slice(0,12);e.target.value=n?Number(n).toLocaleString("es-CO"):""};
+$("add").onclick=()=>{
+ const v=Number($("monto").value.replace(/\D/g,"")),f=$("fecha").value;
+ if(!v||!f){$("msg").textContent="Escribe un valor mayor que cero y una fecha.";return}
+ datos.push({id:Date.now(),t:tipo,v,f,c:$("cat").value,n:$("nota").value.trim()});
+ $("msg").textContent=guardar()?"Movimiento guardado.":"Este navegador no permite guardar; se perderá al cerrar.";
+ $("monto").value=$("nota").value="";$("mes").value=f.slice(0,7);pintar();
+};
+const ver=v=>v?Number(v).toLocaleString("es-CO"):"";
+try{$("pres").value=ver(localStorage.getItem("presupuesto"))}catch(e){}
+$("pres").oninput=e=>{const n=e.target.value.replace(/\D/g,"").slice(0,12);e.target.value=ver(n);try{localStorage.setItem("presupuesto",n)}catch(x){}pintar()};
+let ahorro=0;
+try{ahorro=Number(localStorage.getItem("ahorro"))||0}catch(e){}
+$("ahorro").textContent=fmt(ahorro);
+$("valA").oninput=e=>{const n=e.target.value.replace(/\D/g,"").slice(0,12);e.target.value=ver(n)};
+function mover(s){
+ const v=Number($("valA").value.replace(/\D/g,""));
+ if(!v){$("msgA").textContent="Escribe un valor mayor que cero.";return}
+ if(ahorro+s*v<0){$("msgA").textContent="No puedes retirar más de lo que tienes ahorrado.";return}
+ ahorro+=s*v;pintarM();$("valA").value="";
+ try{localStorage.setItem("ahorro",ahorro);$("msgA").textContent=s>0?"Ahorro guardado.":"Retiro guardado."}catch(e){$("msgA").textContent="Este navegador no permite guardar; se perderá al cerrar."}
+}
+$("meter").onclick=()=>mover(1);$("sacar").onclick=()=>mover(-1);
+const FONDOS=[["Blanco",""],["Morado","#8b5cf6"],["Azul","#3b82f6"],["Verde","#22c55e"],["Rosado","#ec4899"],["Naranja","#f97316"],["Amarillo","#eab308"],["Agua marina","#2dd4bf"]];
+function fondo(c){document.body.classList.toggle("tinte",!!c);document.body.style.setProperty("--tint",c);[...$("colores").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.c==c))}
+FONDOS.forEach(([n,c])=>{const b=el("button","");b.type="button";b.dataset.c=c;b.style.setProperty("background",c||"#fff","important");b.setAttribute("aria-label",n);b.onclick=()=>{fondo(c);try{localStorage.setItem("fondo",c)}catch(e){}};$("colores").append(b)});
+let f0="";try{f0=localStorage.getItem("fondo")||""}catch(e){}
+fondo(f0);
+let deudas=[],edit=null,quitar=null;
+try{deudas=JSON.parse(localStorage.getItem("deudas"))||[]}catch(e){}
+const num=id=>Number($(id).value.replace(/\D/g,""));
+const cuota=(p,i,n)=>i?p*i/(1-Math.pow(1+i,-n)):p/n;
+const pct=x=>(x*100).toLocaleString("es-CO",{maximumFractionDigits:2})+" %";
+function grabar(){try{localStorage.setItem("deudas",JSON.stringify(deudas))}catch(e){$("msgD").textContent="No se pudo guardar en este navegador."}pintarD()}
+["dp","dm"].forEach(id=>$(id).oninput=e=>e.target.value=ver(e.target.value.replace(/\D/g,"").slice(0,12)));
+$("dg").onclick=()=>{
+ const p=num("dp"),n=num("dc"),m=num("dm"),t=$("di").value.trim().replace(",",".");
+ const mal=x=>$("msgD").textContent=x;
+ if(!p||!n||n>600)return mal("Escribe el valor y las cuotas (máximo 600).");
+ let i=Number(t)/100;
+ if(m){
+  if(m*n<p-n||m>cuota(p,1,n))return mal("Esa cuota no cuadra con el valor y el número de cuotas.");
+  let a=0,b=1;for(let k=0;k<60;k++){i=(a+b)/2;cuota(p,i,n)>m?b=i:a=i}
+  if(i<1e-7)i=0;
+ }else if(!t||!(i>=0&&i<1))return mal("Escribe el interés mensual (0 si no tiene) o la cuota.");
+ const v=deudas.find(d=>d.id==edit),d={id:edit||Date.now(),nom:$("dn").value.trim()||"Deuda",p,n,i,m:m||cuota(p,i,n),k:v?Math.min(v.k,n):0};
+ d.dia=Math.min(num("dd"),28);v?deudas[deudas.indexOf(v)]=d:deudas.push(d);
+ edit=null;["dn","dp","dc","di","dm","dd"].forEach(x=>$(x).value="");mal("Deuda guardada.");grabar();
+};
+function pintarD(){
+ const total=deudas.filter(d=>d.k<d.n).reduce((s,d)=>s+d.m,0);
+ $("deudas").replaceChildren(...(deudas.length?[el("h2","Pagas al mes: "+fmt(total))]:[]),...deudas.map(d=>{
+  const c=el("div",""),r=d.n-d.k,debe=d.i?d.m*(1-Math.pow(1+d.i,-r))/d.i:d.m*r,pg=el("progress",""),f=el("div","","fila");
+  c.style.cssText="border-top:1px solid var(--line);padding-top:10px;margin-top:10px";pg.max=d.n;pg.value=d.k;
+  const bt=(x,fn)=>{const b=el("button",x);b.type="button";b.onclick=fn;f.append(b)};
+  if(r)bt("Pagué 1 cuota",()=>{d.k++;datos.push({id:Date.now(),t:"g",v:Math.round(d.m),f:hoy,c:"Deudas",n:d.nom,deuda:d.id});guardar();pintar();grabar()});
+  if(d.k)bt("Deshacer pago",()=>{d.k--;const u=datos.map(o=>o.deuda).lastIndexOf(d.id);if(u>=0){datos.splice(u,1);guardar();pintar()}grabar()});
+  bt("Ajustar",()=>{edit=d.id;$("dn").value=d.nom;$("dp").value=ver(d.p);$("dc").value=d.n;$("di").value=+(d.i*100).toFixed(4);$("dm").value="";$("dd").value=d.dia||"";$("msgD").textContent="Cambia los datos y toca Guardar deuda.";$("dn").scrollIntoView()});
+  bt(quitar==d.id?"¿Borrar?":"Borrar",()=>{if(quitar==d.id){deudas=deudas.filter(o=>o!=d);if(edit==d.id)edit=null}else quitar=d.id;grabar()});
+  c.append(el("strong",d.nom),el("div","Cuota: "+fmt(d.m)+" al mes"),el("div","Interés: "+pct(d.i)+" mensual ("+pct(Math.pow(1+d.i,12)-1)+" efectivo anual)"),el("div","Total a pagar: "+fmt(d.m*d.n)+" (intereses "+fmt(Math.max(d.m*d.n-d.p,0))+")"),el("div","Pagadas "+d.k+" de "+d.n+". Saldo aprox.: "+fmt(debe)),pg,f);
+  if(d.dia&&r)recordar(d,r,c);
+  return c}));
+ avisar();
+}
+pintarD();
+let metas=[],qm=null;
+try{metas=JSON.parse(localStorage.getItem("metas"))||[]}catch(e){}
+$("mo").oninput=e=>e.target.value=ver(e.target.value.replace(/\D/g,"").slice(0,12));
+function grabarM(){try{localStorage.setItem("metas",JSON.stringify(metas));localStorage.setItem("ahorro",ahorro)}catch(e){$("msgA").textContent="No se pudo guardar en este navegador."}pintarM()}
+function pintarM(){
+ $("ahorro").textContent=fmt(ahorro+metas.reduce((s,m)=>s+m.s,0));
+ $("metas").replaceChildren(...metas.map(m=>{
+  const c=el("div",""),pg=el("progress",""),i=el("input",""),f=el("div","","fila");pg.max=m.o;pg.value=Math.min(m.s,m.o);
+  i.inputMode="numeric";i.placeholder="Valor";i.setAttribute("aria-label","Valor para "+m.n);i.oninput=()=>i.value=ver(i.value.replace(/\D/g,"").slice(0,12));
+  const bt=(x,fn)=>{const b=el("button",x);b.type="button";b.onclick=fn;f.append(b)};
+  const mv=k=>{const v=Number(i.value.replace(/\D/g,""));if(v&&m.s+k*v>=0){m.s+=k*v;grabarM()}};
+  bt("Abonar",()=>mv(1));bt("Sacar",()=>mv(-1));
+  bt(qm==m.id?"¿Borrar meta?":"Borrar",()=>{if(qm==m.id){ahorro+=m.s;metas=metas.filter(o=>o!=m)}else qm=m.id;grabarM()});
+  c.append(el("strong",m.n),el("div",fmt(m.s)+" de "+fmt(m.o)+(m.s>=m.o?" ✅ ¡Lograda!":"")),pg,i,f);return c}));
+}
+$("mg").onclick=()=>{const o=num("mo");if(!o){$("msgA").textContent="Escribe cuánto necesitas para la meta.";return}metas.push({id:Date.now(),n:$("mn").value.trim()||"Meta",o,s:0});$("mn").value=$("mo").value="";grabarM()};
+pintarM();
+const LL=["fijos","finanzas","presupuesto","ahorro","deudas","metas","fondo"];
+function copiaTxt(){const o={app:"mis-finanzas"};try{LL.forEach(k=>o[k]=localStorage.getItem(k))}catch(e){}return JSON.stringify(o)}
+$("cc").onclick=()=>{const t=$("copia");t.value=copiaTxt();t.select();const no=()=>$("msgC").textContent="Selecciona el texto, cópialo y guárdalo en tus notas.";try{navigator.clipboard.writeText(t.value).then(()=>$("msgC").textContent="Copiada. Pégala en tus notas para guardarla.",no)}catch(e){no()}};
+$("arch").onchange=e=>{const a=e.target.files[0];if(a)a.text().then(t=>{$("copia").value=t;$("msgC").textContent="Archivo cargado. Toca Restaurar."})};
+let seguro=false;
+$("rest").onclick=()=>{
+ try{const o=JSON.parse($("copia").value);if(o.app!="mis-finanzas")throw 0;
+  ["finanzas","deudas","metas","fijos"].forEach(k=>{if(o[k]&&!Array.isArray(JSON.parse(o[k])))throw 0});
+  if(!seguro){seguro=true;$("msgC").textContent="Esto reemplaza tus datos actuales. Toca Restaurar otra vez para confirmar.";return}
+  LL.forEach(k=>o[k]==null?localStorage.removeItem(k):localStorage.setItem(k,o[k]));location.reload();
+ }catch(e){$("msgC").textContent="No se pudo restaurar: revisa que la copia esté completa."}
+};
+if(window.self!==window.top)$("baja").hidden=true;
+$("baja").onclick=()=>{const a=el("a","");a.href=URL.createObjectURL(new Blob([copiaTxt()],{type:"application/json"}));a.download="copia-finanzas.json";a.click()};
+let fijos=[],qf=null;
+try{fijos=JSON.parse(localStorage.getItem("fijos"))||[]}catch(e){}
+$("fc").replaceChildren(...CATS.g.map(c=>new Option(c)));
+$("fv").oninput=e=>e.target.value=ver(e.target.value.replace(/\D/g,"").slice(0,12));
+function grabarF(){try{localStorage.setItem("fijos",JSON.stringify(fijos))}catch(e){}pintarF()}
+function pintarF(){
+ $("fijos").replaceChildren(...fijos.map(x=>{
+  const c=el("div",""),f=el("div","","fila"),ya=datos.some(d=>d.fijo==x.id&&d.f.slice(0,7)==hoy.slice(0,7));
+  const a=el("button",ya?"✅ Anotado este mes":"Anotar este mes"),b=el("button",qf==x.id?"¿Borrar?":"Borrar");a.type=b.type="button";a.disabled=ya;
+  a.onclick=()=>{datos.push({id:Date.now(),t:"g",v:x.v,f:hoy,c:x.c,n:x.n,fijo:x.id});guardar();$("mes").value=hoy.slice(0,7);pintar()};
+  b.onclick=()=>{if(qf==x.id)fijos=fijos.filter(o=>o!=x);else qf=x.id;grabarF()};
+  f.append(a,b);c.append(el("div",x.n+": "+fmt(x.v)),f);return c}));
+}
+$("fg").onclick=()=>{const v=num("fv");if(!v)return;fijos.push({id:Date.now(),v,c:$("fc").value,n:$("fn").value.trim()||$("fc").value});$("fn").value=$("fv").value="";grabarF()};
+function pintarC(){
+ const[y,m]=($("mes").value||hoy.slice(0,7)).split("-").map(Number);
+ const ms=[5,4,3,2,1,0].map(k=>{const t=new Date(Date.UTC(y,m-1-k,1)),id=t.toISOString().slice(0,7),s=tp=>datos.filter(d=>d.t==tp&&d.f.startsWith(id)).reduce((a,d)=>a+d.v,0);return{n:t.toLocaleDateString("es-CO",{month:"long",year:"numeric",timeZone:"UTC"}),i:s("i"),g:s("g")}});
+ const max=Math.max(1,...ms.flatMap(x=>[x.i,x.g])),dif=ms[5].g-ms[4].g;
+ $("comp").replaceChildren(el("p",!ms[4].g?"Aquí compararás tus meses.":dif>0?"Gastaste "+fmt(dif)+" más que el mes anterior.":"Gastaste "+fmt(-dif)+" menos que el mes anterior.","mut"),...ms.flatMap(x=>{
+  const bar=(v,col)=>{const b=el("div","","barra");b.style.cssText="margin:3px 0;background:var("+col+");width:"+v/max*100+"%";return b};
+  return[el("div",x.n+": ingresos "+fmt(x.i)+", gastos "+fmt(x.g)),bar(x.i,"--in"),bar(x.g,"--out")]}));
+}
+function proximo(d){
+ const h=new Date(hoy+"T00:00:00Z"),f=new Date(Date.UTC(h.getUTCFullYear(),h.getUTCMonth(),d.dia));
+ if(f<h||datos.some(o=>o.deuda==d.id&&o.f.slice(0,7)==hoy.slice(0,7)))f.setUTCMonth(f.getUTCMonth()+1);
+ return{f,faltan:Math.round((f-h)/864e5)};
+}
+function avisar(){
+ $("aviso").textContent=deudas.filter(d=>d.dia&&d.k<d.n).map(d=>[d,proximo(d).faltan]).filter(x=>x[1]<=5).map(([d,n])=>"🔔 "+d.nom+": "+(n?"vence en "+n+" día(s)":"vence hoy")).join(" · ");
+}
+function recordar(d,r,c){
+ const f=proximo(d).f,ymd=x=>x.toISOString().slice(0,10).replace(/-/g,""),t="Pagar cuota: "+d.nom,rr="FREQ=MONTHLY;COUNT="+r;
+ const a=el("a","🔔 Recordar en Google Calendar");a.target="_blank";a.rel="noopener";a.style.cssText="display:block;color:inherit;margin:6px 0";
+ a.href="https://calendar.google.com/calendar/render?"+new URLSearchParams({action:"TEMPLATE",text:t,dates:ymd(f)+"T090000/"+ymd(f)+"T093000",recur:"RRULE:"+rr});
+ c.append(a);
+ if(window.self!==window.top)return;
+ const b=el("button","📅 Añadir al calendario del celular");b.type="button";
+ b.onclick=()=>{const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Mis finanzas//ES","BEGIN:VEVENT","UID:"+d.id+"@misfinanzas","DTSTAMP:"+ymd(new Date())+"T000000Z","DTSTART:"+ymd(f)+"T090000","DURATION:PT30M","RRULE:"+rr,"SUMMARY:"+t.replace(/[\\;,]/g," "),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Cuota","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");const l=el("a","");l.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));l.download="cuota.ics";l.click()};
+ c.append(b);
+}
+pintarD();
+const atajos=el("div","","atajos");
+[["M5 12h14","Gasto","g"],["M12 5v14M5 12h14","Ingreso","i"],["M4 7h16v13H4zM4 7l3-4h10l3 4M9 12h6","Ahorrar","Ahorros"],["M3 6h18v12H3zM3 10h18","Deudas","Deudas"]].forEach(([ico,n,a])=>{const c=el("div",""),b=el("button","");b.innerHTML=svg(ico);b.type="button";b.setAttribute("aria-label",n);b.onclick=()=>{if(a.length>1)return ver1(a);setTipo(a);$("monto").focus({preventScroll:true});$("monto").scrollIntoView({block:"center",behavior:"smooth"})};c.append(b,el("div",n));atajos.append(c)});
+document.querySelector(".hero").append(atajos);
+$("mes").value=hoy.slice(0,7);$("fecha").value=hoy;$("mes").onchange=pintar;
+setTipo("g");pintar();
+if(/iPhone|iPod/.test(navigator.userAgent))document.documentElement.classList.add("ios");
+const VISTAS=[["M3 11l9-8 9 8M5 10v10h14V10","Inicio"],["M5 21V11M12 21V4M19 21v-7","Resumen"],["M4 7h16v13H4zM4 7l3-4h10l3 4M9 12h6","Ahorros"],["M3 6h18v12H3zM3 10h18","Deudas"],["M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4","Ajustes"]];
+function svg(d){return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>'}
+const partes=[...document.querySelectorAll("main>section")].map(s=>[s,s.querySelector("#copia")?"Ajustes":s.querySelector("#ahorro")?"Ahorros":s.querySelector("#deudas")?"Deudas":s.querySelector("#pres,#dona,#comp")?"Resumen":"Inicio"]);
+const col=$("colores");partes.push([col,"Ajustes"],[col.previousElementSibling,"Ajustes"]);
+const nav=el("nav","");document.body.append(nav);
+function ver1(n){partes.forEach(([s,v])=>s.hidden=v!=n);$("mes").parentElement.hidden=n!="Inicio"&&n!="Resumen";[...nav.children].forEach(b=>b.dataset.v==n?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0)}
+VISTAS.forEach(([ico,n])=>{const b=el("button",n);b.type="button";b.dataset.v=n;const s=el("span","");s.innerHTML=svg(ico);b.prepend(s);b.onclick=()=>ver1(n);nav.append(b)});
+ver1("Inicio");
+[...document.querySelectorAll("h1,h2"),col.previousElementSibling].forEach(h=>h.textContent=h.textContent.replace(/^[^\p{L}]+/u,""));
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
